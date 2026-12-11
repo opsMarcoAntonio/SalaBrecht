@@ -208,7 +208,7 @@ export function CommentThread({
                     rows={3}
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Escreva sua contraposição ou análise..."
+                    placeholder="Escreva uma resposta"
                     className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/60 rounded-md p-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
                     autoFocus
                   />

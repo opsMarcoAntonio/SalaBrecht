@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import { Search, ChevronLeft, ChevronRight, Film, X } from 'lucide-react';
 import { api } from '../services/api';
 import { MovieCard } from '../components/MovieCard';
@@ -15,6 +16,7 @@ export function HomeCatalog() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     setSearchInput(currentSearch);
@@ -25,6 +27,7 @@ export function HomeCatalog() {
 
     async function fetchMovies() {
       setLoading(true);
+      setLoadError('');
       try {
         const response = await api.get<PaginatedMovies>('/movies', {
           params: {
@@ -41,6 +44,13 @@ export function HomeCatalog() {
         }
       } catch (error) {
         console.error('Erro ao carregar catálogo:', error);
+        if (active) {
+          setLoadError(
+            axios.isAxiosError(error) && typeof error.response?.data?.error === 'string'
+              ? error.response.data.error
+              : 'Não foi possível conectar ao servidor.'
+          );
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -93,6 +103,7 @@ export function HomeCatalog() {
 
         {/* Barra de Pesquisa Principal */}
         <form
+          id="catalog-search"
           onSubmit={handleSearchSubmit}
           className="w-full md:w-80 flex items-center gap-2"
         >
@@ -102,7 +113,7 @@ export function HomeCatalog() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Título original ou traduzido..."
+              placeholder="Buscar filme"
               className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg pl-9 pr-8 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition"
             />
             {searchInput && (
@@ -134,7 +145,7 @@ export function HomeCatalog() {
               <strong className="text-zinc-100">"{currentSearch}"</strong>
             </span>
           ) : (
-            <span>Obras em catálogo (ordenadas por lançamento)</span>
+            <span>Obras</span>
           )}
         </div>
         <span className="font-mono text-zinc-500">
@@ -153,6 +164,15 @@ export function HomeCatalog() {
               <div className="h-3 bg-[#14161B] rounded w-1/3" />
             </div>
           ))}
+        </div>
+      ) : loadError ? (
+        <div className="bg-[#14161B] border border-red-900/60 rounded-xl py-16 px-4 text-center">
+          <h2 className="font-serif text-xl text-zinc-200">
+            {loadError}
+          </h2>
+          <p className="text-sm text-zinc-400 mt-1">
+            Verifique a configuração do backend e tente novamente.
+          </p>
         </div>
       ) : movies.length === 0 ? (
         <div className="bg-[#14161B] border border-[#23262F] rounded-xl py-16 px-4 text-center">

@@ -1,12 +1,42 @@
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Clapperboard, Search, LogOut, User as UserIcon } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Clapperboard, Search, LogOut } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [quickSearch, setQuickSearch] = useState('');
+  const [catalogSearchVisibility, setCatalogSearchVisibility] = useState<{
+    target: HTMLElement;
+    isAboveViewport: boolean;
+  } | null>(null);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
+  const catalogSearch =
+    pathname === '/' ? document.getElementById('catalog-search') : null;
+  const showQuickSearch =
+    pathname !== '/' ||
+    (catalogSearch !== null &&
+      catalogSearchVisibility?.target === catalogSearch &&
+      catalogSearchVisibility.isAboveViewport);
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+
+    const searchBar = document.getElementById('catalog-search');
+    if (!searchBar) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setCatalogSearchVisibility({
+        target: searchBar,
+        isAboveViewport:
+          !entry.isIntersecting && entry.boundingClientRect.bottom <= 0,
+      });
+    });
+
+    observer.observe(searchBar);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   function handleSearch(e: FormEvent) {
     e.preventDefault();
@@ -38,26 +68,21 @@ export function Navbar() {
         </Link>
 
         {/* Barra de Pesquisa Rápida */}
-        <form onSubmit={handleSearch} className="hidden sm:flex flex-1 max-w-md relative">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={quickSearch}
-            onChange={(e) => setQuickSearch(e.target.value)}
-            placeholder="Buscar obra no catálogo..."
-            className="w-full bg-[#14161B] border border-[#23262F] focus:border-rose-500/60 rounded-full pl-9 pr-4 py-1.5 text-sm text-zinc-200 placeholder:text-zinc-500 outline-none transition"
-          />
-        </form>
+        {showQuickSearch && (
+          <form onSubmit={handleSearch} className="hidden sm:flex flex-1 max-w-md relative">
+            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={quickSearch}
+              onChange={(e) => setQuickSearch(e.target.value)}
+              placeholder="Buscar filmes"
+              className="w-full bg-[#14161B] border border-[#23262F] focus:border-rose-500/60 rounded-full pl-9 pr-4 py-1.5 text-sm text-zinc-200 placeholder:text-zinc-500 outline-none transition"
+            />
+          </form>
+        )}
 
         {/* Navegação e Sessão */}
         <nav className="flex items-center gap-4 text-sm shrink-0">
-          <Link
-            to="/"
-            className="text-zinc-400 hover:text-zinc-100 font-medium transition"
-          >
-            Catálogo
-          </Link>
-
           {isAuthenticated && user ? (
             <div className="flex items-center gap-3 pl-3 border-l border-[#23262F]">
               <Link

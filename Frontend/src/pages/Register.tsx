@@ -70,7 +70,7 @@ export function Register() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Bertolt Brecht"
+              placeholder="Seu nome"
               className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition"
             />
           </div>
@@ -84,7 +84,7 @@ export function Register() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="seu@email.com"
+              placeholder="nome@exemplo.com"
               className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition"
             />
           </div>

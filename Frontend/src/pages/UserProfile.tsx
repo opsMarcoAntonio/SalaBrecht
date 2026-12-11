@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Pencil,
   Film,
@@ -182,7 +182,7 @@ export function UserProfile() {
                   type="text"
                   value={editBio}
                   onChange={(e) => setEditBio(e.target.value)}
-                  placeholder="Diretores favoritos, movimentos ou interesses..."
+                  placeholder="Conte um pouco sobre você"
                   className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg px-3.5 py-2 text-sm text-zinc-100 outline-none"
                 />
               </div>
@@ -231,7 +231,7 @@ export function UserProfile() {
                     type="text"
                     value={favSearch}
                     onChange={(e) => setFavSearch(e.target.value)}
-                    placeholder="Buscar filme para adicionar aos favoritos..."
+                    placeholder="Buscar um filme"
                     className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg pl-9 pr-3 py-2 text-xs text-zinc-100 outline-none"
                   />
 

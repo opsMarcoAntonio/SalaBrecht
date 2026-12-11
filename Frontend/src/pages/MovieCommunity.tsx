@@ -26,6 +26,7 @@ export function MovieCommunity() {
   const [watched, setWatched] = useState(false);
   const [userRating, setUserRating] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   // Estado do formulário de nova crítica (tópico)
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -40,6 +41,7 @@ export function MovieCommunity() {
 
     async function loadMovieData() {
       setLoading(true);
+      setLoadError('');
       try {
         const [movieRes, reviewsRes] = await Promise.all([
           api.get<Movie>(`/movies/${id}`),
@@ -62,6 +64,13 @@ export function MovieCommunity() {
         }
       } catch (error) {
         console.error('Erro ao carregar dados do filme:', error);
+        if (active) {
+          setLoadError(
+            axios.isAxiosError(error) && typeof error.response?.data?.error === 'string'
+              ? error.response.data.error
+              : 'Não foi possível carregar os dados do filme.'
+          );
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -163,7 +172,7 @@ export function MovieCommunity() {
     return (
       <div className="bg-[#14161B] border border-[#23262F] rounded-xl p-12 text-center">
         <h1 className="font-serif text-2xl text-zinc-100">
-          Obra não encontrada no catálogo
+          {loadError || 'Obra não encontrada no catálogo'}
         </h1>
         <Link
           to="/"
@@ -262,6 +271,11 @@ export function MovieCommunity() {
                 {movie.synopsis ||
                   'Sinopse ainda não catalogada. Abra um tópico abaixo para iniciar a leitura crítica desta obra.'}
               </p>
+              {movie.synopsisSource === 'TMDB' && (
+                <p className="text-[11px] text-zinc-500 mt-1">
+                  Sinopse fornecida por TMDB.
+                </p>
+              )}
             </div>
 
             {/* Barra Inferior: Nota da Comunidade + Ações do Usuário */}
@@ -384,7 +398,7 @@ export function MovieCommunity() {
                 required
                 value={reviewTitle}
                 onChange={(e) => setReviewTitle(e.target.value)}
-                placeholder="Ex: O distanciamento épico no terceiro ato e a ruptura da quarta parede"
+                placeholder="Título da crítica"
                 className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
               />
             </div>
@@ -398,7 +412,7 @@ export function MovieCommunity() {
                 required
                 value={reviewContent}
                 onChange={(e) => setReviewContent(e.target.value)}
-                placeholder="Desenvolva sua leitura sobre a obra, decupagem, personagens ou contexto..."
+                placeholder="Escreva sua crítica sobre o filme"
                 className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg p-3.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none leading-relaxed"
               />
             </div>

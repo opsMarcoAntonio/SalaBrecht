@@ -9,6 +9,7 @@ const movieSchema = new Schema({
   genres: { type: [String], default: [] },
   synopsis: { type: String, default: null },
   posterUrl: { type: String, default: null },
+  isActive: { type: Boolean, default: true },
   // Média calculada exclusivamente a partir das notas dos usuários do Sala Brecht
   averageRating: { type: Number, default: 0 },
   ratingsCount: { type: Number, default: 0 },

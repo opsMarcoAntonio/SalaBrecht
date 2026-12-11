@@ -261,7 +261,7 @@ export function ThreadDetail() {
               rows={3}
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Adicione uma leitura complementar ou contraponto à crítica..."
+              placeholder="Escreva um comentário"
               className="w-full bg-[#0C0D10] border border-[#23262F] focus:border-rose-500/70 rounded-lg p-3.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
             />
             <div className="flex justify-end">

@@ -16,6 +16,7 @@ export interface Movie {
   runtimeMinutes?: number;
   genres: string[];
   synopsis?: string | null;
+  synopsisSource?: 'TMDB';
   posterUrl?: string | null;
   averageRating: number;
   ratingsCount: number;
